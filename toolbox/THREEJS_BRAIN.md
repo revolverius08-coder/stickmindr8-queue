@@ -53,3 +53,10 @@ Premium-relevant core features:
 9. **Mixed 2D+3D (our signature):** 2D Stick composited in front of/inside a 3D world with parallax layers, contact shadows (ShadowMaterial plane) and Reflector floor so the 2D figure "sits" in the 3D light.
 10. **Blobs/liquid:** MarchingCubes for slime, lava, potion, water-balloon scenes.
 Risks: slow software rendering for SSR/GTAO/TAA/ray-traced lighting; WebGPU/TSL unproven here; r187 vs 0.169 API differences (test before swap). Large models must be fetched per scene and kept under the workspace disk limit.
+
+## 5. WebGPU test result (2026-12-01) — WORKS, with conditions
+- Headless Chromium shell that Playwright uses by default (v141): `navigator.gpu` exists only on a localhost http origin; device is lost instantly and r187 fails (needs newer WebGPU features). NOT usable.
+- Full **Google Chrome 153** (`chromium.launch({channel:'chrome'})`, already installed at /usr/bin/google-chrome) with flags `--no-sandbox --enable-unsafe-webgpu --enable-unsafe-swiftshader --use-webgpu-adapter=swiftshader --enable-features=Vulkan --use-angle=swiftshader --ignore-gpu-blocklist --disable-dev-shm-usage` gives a SwiftShader WebGPU adapter and r187 (`three/webgpu`, TSL, `RenderPipeline`) renders: MeshPhysicalMaterial glass, emissive MRT + `BloomNode` verified (toolbox/webgpu_test.html + webgpu_test_run.mjs).
+- Must be served over http://localhost (not file://, not about:blank). Imports: `three/webgpu`, `three/tsl`, `three/addons/` via importmap to toolbox/three.
+- Canvas screenshots and drawImage of the WebGPU canvas come out BLACK. Capture by rendering into a `THREE.RenderTarget` (`renderer.setRenderTarget(rt); pipeline.render()`) and `await renderer.readRenderTargetPixelsAsync(rt,...)`, then encode the RGBA array.
+- Speed at 540x960 with bloom: ~70 ms/frame (software). 1080x1920 ≈ 4x. Not yet integrated into the studio's render.mjs (which uses WebGL/SwiftShader and three 0.169): a WebGPU path needs its own frame loop (render -> readback -> ffmpeg pipe) and compositing with the 2D Stick layer.

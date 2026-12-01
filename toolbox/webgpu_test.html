@@ -1,0 +1,33 @@
+<!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/three/build/three.webgpu.js","three/webgpu":"/three/build/three.webgpu.js","three/tsl":"/three/build/three.tsl.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { pass, uniform, mrt, output, emissive, vec3, float } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+window.R={t0:performance.now()};
+try{
+const W=540,H=960;
+const r=new THREE.WebGPURenderer({antialias:false}); r.setSize(W,H); r.setPixelRatio(1); document.body.appendChild(r.domElement);
+await r.init(); window.R.backend=r.backend.constructor.name;
+const s=new THREE.Scene(); s.background=new THREE.Color(0x070a14);
+const c=new THREE.PerspectiveCamera(40,W/H,0.1,50); c.position.set(0,1.2,6); c.lookAt(0,0.6,0);
+s.add(new THREE.HemisphereLight(0x6688ff,0x110818,0.6));
+const k=new THREE.DirectionalLight(0xffd9a0,3); k.position.set(3,5,4); k.castShadow=true; s.add(k);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x151a2a,roughness:0.25,metalness:0.6})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; s.add(fl);
+const glass=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:1,thickness:1.2,roughness:0.05,ior:1.5,iridescence:1})); glass.position.set(-1.1,1,0); glass.castShadow=true; s.add(glass);
+const neon=new THREE.Mesh(new THREE.TorusKnotGeometry(0.6,0.2,160,24),new THREE.MeshStandardMaterial({color:0x111111,emissive:0xff2a8a,emissiveIntensity:4})); neon.position.set(1.2,1.1,0.2); s.add(neon);
+const cl=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,1.1),new THREE.MeshPhysicalMaterial({color:0x1a6bff,clearcoat:1,roughness:0.3})); cl.position.set(0,0.55,-1.5); cl.castShadow=true; s.add(cl);
+const post=new THREE.RenderPipeline(r); const sp=pass(s,c); sp.setMRT(mrt({output,emissive}));
+const col=sp.getTextureNode('output'); const em=sp.getTextureNode('emissive');
+post.outputNode=col.add(bloom(em,1.5,0.5,0));
+window.R.setup=performance.now()-window.R.t0;
+const t1=performance.now(); await post.renderAsync(); await post.renderAsync(); window.R.frame_ms=(performance.now()-t1)/2;
+
+const rt=new THREE.RenderTarget(W,H,{type:THREE.UnsignedByteType}); r.setRenderTarget(rt); await r.renderAsync(s,c); r.setRenderTarget(null);
+const px=await r.readRenderTargetPixelsAsync(rt,0,0,W,H); let mx=0,sum=0; for(let i=0;i<px.length;i+=4){mx=Math.max(mx,px[i],px[i+1],px[i+2]);sum+=px[i]+px[i+1]+px[i+2];} window.R.rt_max=mx; window.R.rt_mean=sum/(px.length/4*3);
+const cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const id=new ImageData(Uint8ClampedArray.from(px),W,H); cv2.getContext('2d').putImageData(id,0,0); window.R.rtpng=cv2.toDataURL('image/png');
+const nb=location.search.includes('nobloom'); if(nb) post.outputNode=col; post.needsUpdate=true; window.R.ok=true; const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d'); 
+const rt2=new THREE.RenderTarget(W,H,{type:THREE.UnsignedByteType}); r.setRenderTarget(rt2); post.render(); await new Promise(z=>setTimeout(z,300)); post.render(); r.setRenderTarget(null);
+const p2=await r.readRenderTargetPixelsAsync(rt2,0,0,W,H); const c3=document.createElement('canvas');c3.width=W;c3.height=H;c3.getContext('2d').putImageData(new ImageData(Uint8ClampedArray.from(p2),W,H),0,0); window.R.png=c3.toDataURL('image/png'); let m=0;for(let k=0;k<p2.length;k++)m=Math.max(m,p2[k]);window.R.post_max=m;
+}catch(e){window.R.err=String(e&&e.stack||e).slice(0,600)}
+window.R.done=true;
+</script>
