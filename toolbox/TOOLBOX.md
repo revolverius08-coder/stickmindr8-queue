@@ -56,3 +56,6 @@ Verdict (al lui): nu a ieșit cum a vrut; nu înlocuiește Stick 2D, dar păstr�
 
 ## outro_kit (mandatory ending)
 `toolbox/outro_kit/` holds the StickMindR8 phone outro (apply_outro.py + outro_flip_alpha.mov, outro_pov.mp4, outro_audio.wav). Used on every video; see MASTER_PROMPT.md.
+
+## three.js library (added 2026-12-01)
+Full code copy in `toolbox/three/` (r187) and a plain-language map of every module + premium upgrade proposals in `toolbox/THREEJS_BRAIN.md`. Read it before any video with a 3D world. Models/textures are fetched on demand from mrdoob/three.js.
