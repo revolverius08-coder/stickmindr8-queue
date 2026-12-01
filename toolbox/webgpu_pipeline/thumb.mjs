@@ -1,0 +1,4 @@
+import { chromium } from '/home/claude/work/aitrends-2d-studio/node_modules/playwright/index.mjs'; import fs from 'fs';
+const b = await chromium.launch({ channel: 'chrome', args: ['--no-sandbox','--enable-unsafe-webgpu','--enable-unsafe-swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'] });
+const p = await b.newPage({ viewport: { width: 1080, height: 1920 } }); await p.goto('http://localhost:8765/v16.html'); await p.waitForFunction('window.R&&window.R.ready', null, { timeout: 180000 });
+await p.evaluate('window.NOUI=true'); for (const [n,i] of [['ko',1664],['bed',1700]]) fs.writeFileSync(`/tmp/gputest/th_${n}.jpg`, Buffer.from((await p.evaluate(`window.frame(${i})`)).split(',')[1], 'base64')); await b.close(); process.exit(0);
