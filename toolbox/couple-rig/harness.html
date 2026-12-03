@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#fff"><canvas id=c width=1080 height=1920></canvas>
+<script src="assets.js"></script><script src="rig.js"></script><script src="anim_side.js"></script><script src="anim.js"></script><script>
+window.render=(t,opt)=>{const c=document.getElementById('c');const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);return window.ANIM(g,c,t,opt||{});};</script>

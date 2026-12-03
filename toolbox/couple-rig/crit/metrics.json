@@ -1,0 +1,38 @@
+[
+ {
+  "joint": "gL",
+  "len_var_pct": 0.4,
+  "max_wrist_step_px": 10.4,
+  "max_forearm_turn_deg_per_frame": 12.3,
+  "max_elbow_step_px": 7.1,
+  "jerk_peak_over_p90": 6.1,
+  "sparc_like": 3.3
+ },
+ {
+  "joint": "gR",
+  "len_var_pct": 0.43,
+  "max_wrist_step_px": 28.1,
+  "max_forearm_turn_deg_per_frame": 12.7,
+  "max_elbow_step_px": 18.6,
+  "jerk_peak_over_p90": 3.7,
+  "sparc_like": 11.2
+ },
+ {
+  "joint": "bL",
+  "len_var_pct": 0.4,
+  "max_wrist_step_px": 16.3,
+  "max_forearm_turn_deg_per_frame": 12.3,
+  "max_elbow_step_px": 8.1,
+  "jerk_peak_over_p90": 4.7,
+  "sparc_like": 5.7
+ },
+ {
+  "joint": "bR",
+  "len_var_pct": 0.4,
+  "max_wrist_step_px": 9.8,
+  "max_forearm_turn_deg_per_frame": 2.8,
+  "max_elbow_step_px": 7.5,
+  "jerk_peak_over_p90": 5.5,
+  "sparc_like": 2.6
+ }
+]
